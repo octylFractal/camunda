@@ -23,10 +23,13 @@ import io.camunda.zeebe.backup.api.BackupRangeMarker.End;
 import io.camunda.zeebe.backup.api.BackupRangeMarker.Start;
 import io.camunda.zeebe.backup.api.BackupStatus;
 import io.camunda.zeebe.backup.api.BackupStore;
+import io.camunda.zeebe.backup.common.BackupDescriptorImpl;
 import io.camunda.zeebe.backup.common.BackupIdentifierImpl;
 import io.camunda.zeebe.backup.common.BackupStatusImpl;
 import io.camunda.zeebe.backup.schedule.Schedule.IntervalSchedule;
+import io.camunda.zeebe.protocol.record.value.management.CheckpointType;
 import io.camunda.zeebe.scheduler.testing.ControlledActorSchedulerExtension;
+import io.camunda.zeebe.util.VersionUtil;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
 import java.time.Instant;
@@ -135,13 +138,13 @@ public class RetentionTest {
   void shouldPerformAllActionsSinglePartitionWithoutCreatedDate() {
     // given
     final var now = Instant.now();
-    final BackupStatus backup1 = backupNoCreatedDate(1, 1, now.minusSeconds(360));
-    final BackupStatus backup2 = backupNoCreatedDate(1, 1, now.minusSeconds(300));
-    final BackupStatus backup3 = backupNoCreatedDate(1, 1, now.minusSeconds(290));
-    final BackupStatus backup4 = backupNoCreatedDate(1, 1, now.minusSeconds(130));
-    final BackupStatus backup5 = backupNoCreatedDate(1, 1, now.minusSeconds(110));
-    final BackupStatus backup6 = backupNoCreatedDate(1, 1, now.minusSeconds(20));
-    final BackupStatus backup7 = backupNoCreatedDate(1, 1, now.minusSeconds(10));
+    final BackupStatus backup1 = backupNoDescriptor(1, 1, now.minusSeconds(360));
+    final BackupStatus backup2 = backupNoDescriptor(1, 1, now.minusSeconds(300));
+    final BackupStatus backup3 = backupNoDescriptor(1, 1, now.minusSeconds(290));
+    final BackupStatus backup4 = backupNoDescriptor(1, 1, now.minusSeconds(130));
+    final BackupStatus backup5 = backupNoDescriptor(1, 1, now.minusSeconds(110));
+    final BackupStatus backup6 = backupNoDescriptor(1, 1, now.minusSeconds(20));
+    final BackupStatus backup7 = backupNoDescriptor(1, 1, now.minusSeconds(10));
 
     final List<BackupRangeMarker> ranges =
         List.of(
@@ -410,18 +413,20 @@ public class RetentionTest {
   private BackupStatus backup(final int partition, final int nodeId, final Instant timestamp) {
     return new BackupStatusImpl(
         new BackupIdentifierImpl(nodeId, partition, timestamp.toEpochMilli()),
-        null,
+        Optional.of(
+            new BackupDescriptorImpl(
+                10L, 3, VersionUtil.getVersion(), timestamp, CheckpointType.SCHEDULED_BACKUP)),
         null,
         null,
         Optional.of(timestamp),
         null);
   }
 
-  private BackupStatus backupNoCreatedDate(
+  private BackupStatus backupNoDescriptor(
       final int partition, final int nodeId, final Instant timestamp) {
     return new BackupStatusImpl(
         new BackupIdentifierImpl(nodeId, partition, timestamp.toEpochMilli()),
-        null,
+        Optional.empty(),
         null,
         null,
         Optional.empty(),

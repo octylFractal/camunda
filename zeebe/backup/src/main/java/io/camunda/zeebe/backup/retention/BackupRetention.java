@@ -85,9 +85,11 @@ public class BackupRetention extends Actor {
   private static final Logger LOG = LoggerFactory.getLogger(BackupRetention.class);
   private static final Comparator<BackupStatus> BACKUP_STATUS_COMPARATOR =
       Comparator.comparing(
-              (BackupStatus s) -> s.created().orElse(null),
-              Comparator.nullsLast(Comparator.naturalOrder()))
-          .thenComparing(s -> s.id().checkpointId());
+          (BackupStatus s) ->
+              s.descriptor()
+                  .map(BackupDescriptor::checkpointTimestamp)
+                  .orElse(Instant.ofEpochMilli(s.id().checkpointId())),
+          Comparator.nullsLast(Comparator.naturalOrder()));
 
   private final BackupStore backupStore;
   private final Schedule retentionSchedule;
