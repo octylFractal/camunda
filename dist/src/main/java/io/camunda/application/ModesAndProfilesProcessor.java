@@ -55,6 +55,11 @@ public class ModesAndProfilesProcessor implements SpringApplicationRunListener {
       ConfigurableBootstrapContext bootstrapContext, ConfigurableEnvironment environment) {
     this.environment = environment;
 
+    System.out.println();
+    System.out.println("===== environmentPrepared =====");
+    System.out.println();
+
+    application.setLogStartupInfo(false);
     if (getMode() != null && !getMode().isBlank() && isStandaloneCamunda) {
       configureWithMode();
     } else {
@@ -63,7 +68,6 @@ public class ModesAndProfilesProcessor implements SpringApplicationRunListener {
   }
 
   private void configureWithMode() {
-    application.setLogStartupInfo(false);
     System.out.println("Using mode: " + getMode().toUpperCase());
 
     if (isInsecure()) {
@@ -97,17 +101,24 @@ public class ModesAndProfilesProcessor implements SpringApplicationRunListener {
   }
 
   private void setupActiveProfiles(final Set<String> profiles) {
+    // tell Spring directly
+    environment.setActiveProfiles(profiles.toArray(new String[0]));
+
+    // also expose as property for consistency / logging / downstream readers
     environment
         .getPropertySources()
-        .addLast(
+        .addFirst(
             new MapPropertySource(
-                "camundaDefaultProfiles", Map.of(ACTIVE_PROFILES_PROPERTY_NAME, profiles)));
+                "camundaActiveProfiles",
+                Map.of(ACTIVE_PROFILES_PROPERTY_NAME, String.join(",", profiles))));
   }
 
   private void configureWithProfiles() {
     if (!environment.containsProperty(ACTIVE_PROFILES_PROPERTY_NAME)) {
       setupActiveProfiles(DEFAULT_PROFILES);
     }
+
+    System.out.println("Using profiles: " + String.join(",", environment.getActiveProfiles()));
   }
 
   private String getMode() {
