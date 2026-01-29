@@ -55,10 +55,6 @@ public class ModesAndProfilesProcessor implements SpringApplicationRunListener {
       ConfigurableBootstrapContext bootstrapContext, ConfigurableEnvironment environment) {
     this.environment = environment;
 
-    System.out.println();
-    System.out.println("===== environmentPrepared =====");
-    System.out.println();
-
     application.setLogStartupInfo(false);
     if (getMode() != null && !getMode().isBlank() && isStandaloneCamunda) {
       configureWithMode();
