@@ -114,10 +114,7 @@ public class ModesAndProfilesProcessor implements SpringApplicationRunListener {
   }
 
   private void configureWithProfiles() {
-    if (!environment.containsProperty(ACTIVE_PROFILES_PROPERTY_NAME)) {
-      setupActiveProfiles(DEFAULT_PROFILES);
-    }
-
+    // no-op: we use the configuration passed as input
     System.out.println("Using profiles: " + String.join(",", environment.getActiveProfiles()));
   }
 
