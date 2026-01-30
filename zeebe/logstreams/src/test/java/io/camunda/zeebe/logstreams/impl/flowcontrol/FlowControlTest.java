@@ -104,7 +104,10 @@ public class FlowControlTest {
             i ->
                 flowControl.tryAcquire(
                     writeContext,
-                    List.of(new LogAppendEntryMetadata(RecordType.COMMAND, valueType, intent))))
+                    new LogAppendEntryMetadata(
+                        new byte[] {(byte) RecordType.COMMAND.value()},
+                        new short[] {valueType.value()},
+                        new short[] {intent.value()})))
         .toList();
   }
 }
