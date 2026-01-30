@@ -111,8 +111,8 @@ public class ModesAndProfilesProcessor implements SpringApplicationRunListener {
 
   private void configureWithProfiles() {
     // no-op: we use the configuration passed as input
-    System.out.println("Started Camunda using profiles: "
-        + String.join(",", environment.getActiveProfiles()));
+    System.out.println(
+        "Started Camunda using profiles: " + String.join(",", environment.getActiveProfiles()));
   }
 
   private String getMode() {
